@@ -1,31 +1,37 @@
 "use client";
-import { getJobs } from "@/services/jobsApi";
 import { getSavedJobs, removeJob } from "@/utils/localStorage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-interface Job {
+type Job = {
+	job_id: string;
 	slug: string;
-	title: string;
-	company_name: string;
-	location: string;
-	tags: string[];
-}
+	job_title: string;
+	employer_name: string;
+	job_city: string;
+	job_max_salary: number;
+	job_min_salary: number;
+	company_logo: string;
+	job_employment_type: string;
+};
 
 export default function savedJobs() {
 	const [savedJobs, setSavedJobs] = useState<Job[]>([]);
 	useEffect(() => {
 		const saved = getSavedJobs();
 
-		getJobs().then((data) => {
-			const savedJobDetails = data.filter((job: any) => saved.some((savedJob) => savedJob.slug === job.slug));
-			setSavedJobs(savedJobDetails);
-		});
+		fetch("/api/ninja")
+			.then((res) => res.json())
+			.then((data) => {
+				const savedJobDetails = data.filter((job: Job) => saved.some((savedJob) => savedJob.id === job.job_id));
+				setSavedJobs(savedJobDetails);
+				console.log(savedJobDetails);
+			});
 	}, []);
 
-	const handleRemove = (slug: string) => {
-		removeJob(slug);
-		setSavedJobs((prev) => prev.filter((job) => job.slug !== slug));
+	const handleRemove = (id: string) => {
+		removeJob(id);
+		setSavedJobs((prev) => prev.filter((job) => job.job_id !== id));
 	};
 
 	return (
@@ -41,28 +47,24 @@ export default function savedJobs() {
 								<div className="w-12 h-12 bg-surface-container-highest rounded-lg flex items-center justify-center overflow-hidden">
 									<img className="w-full h-full object-cover filter grayscale" data-alt="Monochrome tech brand icon with clean lines and high contrast aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIY9me4QcD8QDf2Q0zBv0JrGzKdApL_cQ6IUAqVKQyEWQzt8pchBkx-xoT8H8ct9VzypyEWgx9UTPPvFuefjr1NY-tdCqULI9k3J5ytbIom0O7bsKzICusB2pMRpO4OtPMmA8Kl9l5P0YuGe3tQrgIVtY2VlcEXNsbYOIazYtIUXQ_9sjSe1-0qfaWo42aCIF_AY1LDj9D-6TmPBGBawp35_NfFyXmvaVUvq470AWc_B5yzSUIeQrjuUH5QUv8UvS0ViYUOWFo" />
 								</div>
-								<button onClick={() => handleRemove(job.slug)} className="text-gray-500 hover:text-white transition-colors">
+								<button onClick={() => handleRemove(job.job_id)} className="text-gray-500 hover:text-white transition-colors">
 									<span className="material-symbols-outlined" data-icon="bookmark">
 										delete
 									</span>
 								</button>
 							</div>
 							<h2 className="text-xl font-bold font-headline text-[#DAE5E0] mb-1">
-								<Link href={`/jobs/${job.slug}`} className="text-inherit hover:text-white">
-									{job.title}
+								<Link href={`/jobs/${job.job_id}`} className="text-inherit hover:text-white">
+									{job.job_title}
 								</Link>
 							</h2>
 							<p className="text-[#C2C8C4] text-sm mb-6">
-								{job.company_name} • {job.location}
+								{job.employer_name} • {job.job_city}
 							</p>
 							<div className="flex items-center justify-between mt-auto">
 								<p className="text-[#DAE5E0] font-semibold hidden">$90k - $120k</p>
 								<div className="flex gap-2">
-									{job.tags.map((tag, idx) => (
-										<span key={idx} className="px-2 py-1 pt-1.5 bg-c4 text-primary text-[9px] font-semibold uppercase rounded flex items-center">
-											{tag}
-										</span>
-									))}
+									<span className="px-2 py-1 pt-1.5 bg-c4 text-primary text-[9px] font-semibold uppercase rounded flex items-center">{job.job_employment_type}</span>
 								</div>
 							</div>
 						</div>

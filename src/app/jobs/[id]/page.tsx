@@ -1,32 +1,29 @@
 "use client";
 
-import { getJobs } from "@/services/jobsApi";
-import DOMPurify from "dompurify";
 import { use, useEffect, useState } from "react";
 
 type Job = {
-	id: number;
-	slug: string;
-	title: string;
-	company_name: string;
-	salary: string;
-	location: string;
-	description: string;
-	remote: boolean;
-	job_types: string[];
+	job_id: string;
+	job_title: string;
+	employer_name: string;
+	job_city: string;
+	job_max_salary: number;
+	job_min_salary: number;
 };
 
 export default function JobDetails({ params }: { params: Promise<{ id: string }> }) {
 	const resolvedParams = use(params);
+	const cleanId = decodeURIComponent(resolvedParams.id);
 	const [job, setJob] = useState<Job | null>(null);
 
 	useEffect(() => {
-		getJobs().then((data) => {
-			const found = data.find((j: Job) => j.slug === resolvedParams.id);
-			setJob(found || null);
-		});
-	}, [resolvedParams.id]);
-
+		fetch("/api/ninja")
+			.then((res) => res.json())
+			.then((data) => {
+				const found = data.find((j: Job) => j.job_id === cleanId);
+				setJob(found || null);
+			});
+	}, [cleanId]);
 	if (!job)
 		return (
 			<p className="h-full flex items-center gap-3 justify-center place-content-center mt-4">
@@ -47,16 +44,16 @@ export default function JobDetails({ params }: { params: Promise<{ id: string }>
 					</div>
 					<div className="flex-1">
 						<div className="flex items-center gap-3 mb-4">
-							{job.job_types.map((type) => (
-								<span className="bg-c4 text-primary text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded" key={type}>
-									{type}
+							{/* {job.tags.map((tag) => (
+								<span className="bg-c4 text-primary text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded" key={tag}>
+									{tag}
 								</span>
-							))}
-							<span className="bg-c4 text-primary text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded">{job.remote ? "Remote" : "On-Site"}</span>
+							))} */}
+							{/* <span className="bg-c4 text-primary text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded">{job.i ? "Remote" : "On-Site"}</span> */}
 						</div>
-						<h1 className="text-5xl font-extrabold text-white leading-tight tracking-tighter mb-4">{job.title}</h1>
+						<h1 className="text-5xl font-extrabold text-white leading-tight tracking-tighter mb-4">{job.job_title}</h1>
 						<p className="text-2xl font-light text-primary mb-8">
-							{job.company_name} • {job.location}
+							{job.employer_name} • {job.job_city}
 						</p>
 						<div className="flex items-center gap-12">
 							<div className="hidden">
@@ -80,9 +77,7 @@ export default function JobDetails({ params }: { params: Promise<{ id: string }>
 								<span className="w-8 h-[1px] bg-primary"></span>
 								About the Role
 							</h2>
-							<div className="bg-c3 p-8 rounded-xl border border-white/5 group-hover:border-white/10 transition-colors">
-								<p dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(job.description) }} />
-							</div>
+							<div className="bg-c3 p-8 rounded-xl border border-white/5 group-hover:border-white/10 transition-colors">{/* <p dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(job.description) }} /> */}</div>
 						</div>
 					</div>
 				</div>

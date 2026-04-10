@@ -1,18 +1,18 @@
 type SavedJob = {
-	slug: string;
+	id: string;
 };
 export function getSavedJobs(): SavedJob[] {
 	return JSON.parse(localStorage.getItem("savedJobs") || "[]");
 }
 
-export function saveJob(slug: string) {
+export function saveJob(id: string) {
 	const savedJobs = getSavedJobs();
-	if (!savedJobs.some((job) => job.slug === slug)) {
-		localStorage.setItem("savedJobs", JSON.stringify([...savedJobs, { slug }]));
+	if (!savedJobs.some((job) => job.id === id)) {
+		localStorage.setItem("savedJobs", JSON.stringify([...savedJobs, { id }]));
 	}
 }
 
-export function removeJob(jobSlug: string) {
-	const jobs = getSavedJobs().filter((job) => job.slug !== jobSlug);
+export function removeJob(jobId: string) {
+	const jobs = getSavedJobs().filter((job) => job.id !== jobId);
 	localStorage.setItem("savedJobs", JSON.stringify(jobs));
 }
