@@ -1,17 +1,20 @@
 import axios from "axios";
+import { NextRequest } from "next/server";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
 	const apiKey = process.env.NINJA_API_KEY;
+	const searchParams = req.nextUrl.searchParams;
 
 	const res = await axios.get(`https://api.openwebninja.com/jsearch/search`, {
 		headers: {
-			"x-api-key": process.env.NINJA_API_KEY!,
+			"x-api-key": apiKey!,
 		},
 		params: {
-			query: "manager", // REQUIRED for this API
-			page: "1",
-			num_pages: "1",
+			query: searchParams.get("query") || "sales",
+			page: searchParams.get("page") || "1",
+			num_pages: 20,
 		},
 	});
-	return Response.json(res.data.data);
+	const jobs = res.data.data;
+	return Response.json(jobs);
 }
